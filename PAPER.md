@@ -16,7 +16,7 @@ All four were read on 2026-11-23 from the arXiv HTML pages. Where a detail could
 
 ## 2. Protocol
 
-Everything in this section up to the follow-up subsection was committed in `e0dbf4b`, the commit before the evaluation run's results (`87bd27d`), and that text is unchanged since. The follow-up subsection was committed in `4a96a5f`, before the follow-up results. The pilots that informed the protocol are in section 5. What was added after the first run is in section 4.
+Everything in this section up to the follow-up subsection was committed in `e0dbf4b`, before the evaluation run's results (`87bd27d`), and that text is unchanged since. The follow-up subsection was committed in `4a96a5f`, before the follow-up results. The pilots that informed the protocol are in section 5. What was added after the first run is in section 4.
 
 ### Questions
 

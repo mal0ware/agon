@@ -1,8 +1,10 @@
 # Agon
 
+[![ci](https://github.com/mal0ware/agon/actions/workflows/ci.yml/badge.svg)](https://github.com/mal0ware/agon/actions/workflows/ci.yml)
+
 **Three language models argue about a filing. Is that better than asking one model several times?**
 
-On 250 true-or-false claims about fresh SEC filings, with two small local models, mostly no. At the same budget of generated tokens, a two-round debate scored 1.2 to 2.8 points above a majority vote when every answer was held to two lines. None of those gaps survives a multiple-testing correction, and most of gemma's gap sits on questions where the vote of six split three to three and had no verdict. The largest effect in the experiment was answer length. Letting each answer show five lines of working instead of two raised the same system by 16 to 24 points. With five-line answers, debate beat the vote by 2.0 points for gemma and 4.8 points for qwen (interval 1.2 to 8.8, Holm p 0.12).
+On 250 true-or-false claims about fresh SEC filings, with two small local models, mostly no. At the same budget of generated tokens, a two-round debate scored 1.0 to 2.8 points above a majority vote when every answer was held to two lines. None of those gaps survives a multiple-testing correction, and most of gemma's gap sits on questions where the vote of six split three to three and had no verdict. The largest effect in the experiment was answer length. Letting each answer show five lines of working instead of two raised the same system by 16 to 24 points. With five-line answers, debate beat the vote by 2.0 points for gemma and 4.8 points for qwen (interval 1.2 to 8.8, Holm p 0.12).
 
 ![Accuracy of each system with 95% intervals, for each model and for the two mixed](results/fig_headline.png)
 
@@ -26,15 +28,35 @@ The main limits: these are 4-bit 7B-class models on a home GPU, the task is arit
 
 Multi-agent debate is a popular design for AI trading systems. I could not find a head-to-head test of it against a single model on finance tasks at the same cost. General studies say debate does not reliably win. This repository tests it on a task with checkable answers. Every model runs locally through Ollama on one RTX 3080, and nothing was paid for.
 
+## Install
+
+You need Git and [uv](https://docs.astral.sh/uv/). The project requires Python 3.12, which `uv sync` downloads if it is missing. Ollama and a GPU are only needed to run the models again.
+
+```
+git clone https://github.com/mal0ware/agon.git
+cd agon
+uv sync
+```
+
 ## Reproduce
 
 ```
-uv sync
 uv run python scripts/reproduce.py          # replay the logged run and rebuild every table and figure
 uv run python scripts/reproduce.py --fast   # also run the whole pipeline against a fake model
 ```
 
-Neither command needs a GPU, a model or the network. The first one reads every prompt and response from `logs/`, runs each system again with a backend that can only return logged responses, writes `results/outcomes.csv`, and rebuilds the tables and figures from it. A call missing from the logs stops it with an error. CI checks that the rebuilt files match the committed ones.
+Neither command needs a GPU, a model or the network. The first one reads every prompt and response from `logs/`, runs each system again with a backend that can only return logged responses, writes `results/outcomes.csv`, and rebuilds the tables and figures from it. A call missing from the logs stops it with an error. CI checks that the rebuilt tables match the committed ones.
+
+Output of the replay and the tests from a fresh clone on Windows, 16 December 2026, with the local folder path shortened to `<repo>`:
+
+```
+$ uv run python scripts/reproduce.py
+[00:09:17] rebuilt outcomes.csv from logs/: 7750 rows, no model calls
+[00:09:22] rebuilt 7 tables and 3 figures in <repo>\results
+$ uv run pytest
+...........................................................              [100%]
+59 passed in 18.73s
+```
 
 To run the models again:
 
@@ -45,7 +67,7 @@ uv run python scripts/fetch_data.py
 uv run python scripts/reproduce.py --run-models
 ```
 
-That overwrites `results/` and `logs/`. The SEC adds filings to the source files over time, so a later download can draw a different set of 250. `logs/questions.json.gz` holds the questions this run used, with the tables the models were shown.
+That overwrites `results/` and `logs/`. The SEC adds filings to the source files over time, so a later download draws a different set of 250. A download on 16 December 2026 had 2,243 qualifying filings against 2,207 for the committed run, and the 250 drawn from it shared only 5 questions with the committed ones. A rerun on the models is therefore a new sample, and `--run-models` has no option to reuse the old questions. `logs/questions.json.gz` holds the questions this run used, with the tables the models were shown. `docs/reproduce.md` has more detail.
 
 ## What was built
 
@@ -81,7 +103,7 @@ Every two-line system was 16 to 24 points below its five-line version. A single 
 
 ### The judge panel
 
-With gemma as judge the panel scored 92.4%, 15 points above the vote of 6. But the bull, the bear and the judge were each allowed five lines and 256 tokens. A single answer with the same allowance scored 3.2 points above the panel for gemma (-6.8 to 0.4) and 9.6 points above it for qwen (3.2 to 16.0). The long answers averaged about 100 tokens, under the 128-token cap the short answers already had. What held the short answers back was the instruction to be brief.
+With gemma as judge the panel scored 92.4%, 15 points above the vote of 6. But the bull, the bear and the judge were each allowed five lines and 256 tokens. A single answer with the same allowance scored 3.2 points above the panel for gemma (-0.4 to 6.8) and 9.6 points above it for qwen (3.2 to 16.0). The long answers averaged about 100 tokens, under the 128-token cap the short answers already had. What held the short answers back was the instruction to be brief.
 
 ### Short answers lean TRUE
 
@@ -97,11 +119,15 @@ A mixed vote of 6 scored 77.2%, the same as gemma alone and 11 points above qwen
 
 ### Calibration
 
-In their two-line single answers both models said they were 95% to 100% sure almost every time, right or wrong. Brier scores follow accuracy: 0.021 for gemma's long debate, 0.044 for its long single answer, 0.18 for its two-line vote and debate. See `results/fig_calibration.png`.
+In their two-line single answers both models said they were 95% to 100% sure almost every time, right or wrong. Brier scores follow accuracy: 0.021 for gemma's long debate, 0.044 for its long single answer, 0.18 for its two-line vote and debate. 
+
+![Stated confidence against accuracy for four of the two-line systems](results/fig_calibration.png)
 
 ### Cost
 
-Per question, the two-line vote of 6 generated 304 to 328 tokens and the two-line debate 303 to 316. The long vote of 6 generated 562 to 671 and the long debate 577 to 680. The long single answer generated 92 to 110. Debate also reads the most: about 4,700 prompt tokens per question for the long debate against 3,700 for the long vote and 630 for a single answer. See `results/fig_cost.png`.
+Per question, the two-line vote of 6 generated 304 to 328 tokens and the two-line debate 303 to 316. The long vote of 6 generated 562 to 671 and the long debate 577 to 680. The long single answer generated 92 to 110. Debate also reads the most: about 4,700 prompt tokens per question for the long debate against 3,700 for the long vote and 630 for a single answer. 
+
+![Accuracy against generated tokens per question for every system](results/fig_cost.png)
 
 ## Sources
 
@@ -142,6 +168,7 @@ scripts/reproduce.py   one command rebuilds every figure and table
 scripts/fetch_data.py  downloads public data into data/ (never committed)
 logs/                  every prompt and response, gzipped
 results/               committed figures and small tables
+docs/                  reproduce guide, code map, release notes
 PAPER.md               citations, protocol, formulas, comparison with the sources
 ```
 
