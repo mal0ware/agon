@@ -580,6 +580,12 @@ def figure_cost(path: Path, summary: Sequence[Mapping[str, str]]) -> None:
     configs = list(dict.fromkeys(row["config"] for row in summary))
     fig, ax = plt.subplots(figsize=(7.2, 4.2))
     fig.patch.set_facecolor(SURFACE)
+    # Four points sit almost on top of each other, so their labels are placed by hand.
+    offsets = {
+        ("mixed", "vote6"): (6, -10),
+        ("mixed", "debate"): (8, -1),
+        ("gemma4", "vote6"): (-42, -10),
+    }
     for colour, config in zip(SERIES, configs, strict=False):
         rows = [r for r in summary if r["config"] == config and r["system"] != "closed_book"]
         xs = [float(r["completion_tokens"]) for r in rows]
@@ -587,11 +593,13 @@ def figure_cost(path: Path, summary: Sequence[Mapping[str, str]]) -> None:
         ax.scatter(xs, ys, s=46, color=colour, label=short(config), edgecolor=SURFACE,
                    linewidth=1.5, zorder=3)  # fmt: skip
         for r, x, y in zip(rows, xs, ys, strict=True):
-            ax.annotate(LABELS[r["system"]], (x, y), xytext=(6, 3), textcoords="offset points",
+            offset = offsets.get((short(config), r["system"]), (6, 3))
+            ax.annotate(LABELS[r["system"]], (x, y), xytext=offset, textcoords="offset points",
                         fontsize=7.5, color=MUTED)  # fmt: skip
     ax.set_xlabel("Generated tokens per question (mean)", fontsize=9, color=MUTED)
     ax.set_ylabel("Accuracy, % of claims", fontsize=9, color=MUTED)
-    ax.legend(frameon=False, fontsize=9, labelcolor=INK, loc="upper left")
+    ax.legend(frameon=False, fontsize=9, labelcolor=INK, loc="lower right")
+    ax.margins(x=0.1)
     _style(ax)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
