@@ -2,41 +2,39 @@
 
 [![ci](https://github.com/mal0ware/agon/actions/workflows/ci.yml/badge.svg)](https://github.com/mal0ware/agon/actions/workflows/ci.yml)
 
-**Three language models argue about a filing. Is that better than asking one model several times?**
+**Does a debate between AI agents beat a simple vote? I measured it.**
 
-On 250 true-or-false claims about fresh SEC filings, with two small local models, mostly no. At the same budget of generated tokens, a two-round debate scored 1.0 to 2.8 points above a majority vote when every answer was held to two lines. None of those gaps survives a multiple-testing correction, and most of gemma's gap sits on questions where the vote of six split three to three and had no verdict. The largest effect in the experiment was answer length. Letting each answer show five lines of working instead of two raised the same system by 16 to 24 points. With five-line answers, debate beat the vote by 2.0 points for gemma and 4.8 points for qwen (interval 1.2 to 8.8, Holm p 0.12).
+I gave two small local models 250 true-or-false claims about fresh SEC filings. A two-round debate of three agents went up against a majority vote of six answers, on the same budget of generated tokens.
+
+Mostly, no. With two-line answers the debate scored 1.0 to 2.8 points higher, and none of those gaps survives a multiple-testing correction. Room to work mattered far more. Five lines of working in place of two added 16 to 24 points.
+
+| accuracy | qwen2.5 7B | gemma4 e4b |
+|---|---|---|
+| one answer, two lines | 66.4% | 78.4% |
+| one answer, five lines | 82.4% | 95.6% |
+| vote of six, five lines | 86.8% | 95.6% |
+| debate, five lines | 91.6% | 97.6% |
+
+I added the five-line systems after seeing the first results. There, qwen's debate finished 4.8 points above its vote (Holm p 0.12, so I don't call it settled). Its second round added 6.0 points over its first, and that gain does survive the correction within the follow-up.
 
 ![Accuracy of each system with 95% intervals, for each model and for the two mixed](results/fig_headline.png)
 
-| | single | single, long | vote of 6 | debate | bull, bear, judge | vote of 6, long | debate, long |
-|---|---|---|---|---|---|---|---|
-| gemma4 e4b | 78.4% | 95.6% | 77.2% | 80.0% | 92.4% | 95.6% | 97.6% |
-| qwen2.5 7B | 66.4% | 82.4% | 66.4% | 67.6% | 72.8% | 86.8% | 91.6% |
-| both, mixed | | | 77.2% | 78.2% | 89.2% | | |
+## Run it
 
-| debate minus vote of 6, same budget | two-line answers | five-line answers |
-|---|---|---|
-| gemma4 e4b | +2.8 points (0.4 to 5.2), Holm p 0.20 | +2.0 points (0.0 to 4.4), Holm p 0.37 |
-| qwen2.5 7B | +1.2 points (-2.8 to 5.2), Holm p 1.0 | +4.8 points (1.2 to 8.8), Holm p 0.12 |
-| both, mixed | +1.0 points (-2.0 to 4.0), Holm p 1.0 | not run |
-
-Brackets are paired bootstrap 95% intervals over the 250 questions. Chance is 50%. "Long" means the answer may show five lines of working with a cap of 256 tokens; every other answer was told to use one or two lines with a cap of 128. All three long systems were added after the first results. `single, long` was a control. The long vote and debate came in a follow-up whose design was committed in `4a96a5f` before it ran.
-
-The main limits: these are 4-bit 7B-class models on a home GPU, the task is arithmetic on a small table, and gemma is near its ceiling with five-line answers, which leaves little room for any system to beat another.
-
-## The question
-
-Multi-agent debate is a popular design for AI trading systems. I could not find a head-to-head test of it against a single model on finance tasks at the same cost. General studies say debate does not reliably win. This repository tests it on a task with checkable answers. Every model runs locally through Ollama on one RTX 3080, and nothing was paid for.
-
-## Install
-
-You need Git and [uv](https://docs.astral.sh/uv/). The project requires Python 3.12, which `uv sync` downloads if it is missing. Ollama and a GPU are only needed to run the models again.
+No GPU or model needed. With Git and [uv](https://docs.astral.sh/uv/) (`uv sync` downloads Python 3.12 if you lack it):
 
 ```
 git clone https://github.com/mal0ware/agon.git
 cd agon
 uv sync
+uv run python scripts/reproduce.py
 ```
+
+That replays all 14,500 logged model calls and rebuilds every table and figure.
+
+## The question
+
+Multi-agent debate is a popular design for AI trading systems. I could not find a head-to-head test of it against a single model on finance tasks at the same cost. General studies say debate does not reliably win. This repository tests it on a task with checkable answers. Every model runs locally through Ollama on one RTX 3080, and nothing was paid for.
 
 ## Reproduce
 
@@ -88,6 +86,22 @@ The debate's first round is the same three calls as the first three samples of t
 ## What the run found
 
 Numbers are from `results/summary.md`, `results/comparisons.md`, `results/no_verdict.md` and `results/verdict_lean.md`.
+
+### All systems
+
+| | single | single, long | vote of 6 | debate | bull, bear, judge | vote of 6, long | debate, long |
+|---|---|---|---|---|---|---|---|
+| gemma4 e4b | 78.4% | 95.6% | 77.2% | 80.0% | 92.4% | 95.6% | 97.6% |
+| qwen2.5 7B | 66.4% | 82.4% | 66.4% | 67.6% | 72.8% | 86.8% | 91.6% |
+| both, mixed | | | 77.2% | 78.2% | 89.2% | | |
+
+| debate minus vote of 6, same budget | two-line answers | five-line answers |
+|---|---|---|
+| gemma4 e4b | +2.8 points (0.4 to 5.2), Holm p 0.20 | +2.0 points (0.0 to 4.4), Holm p 0.37 |
+| qwen2.5 7B | +1.2 points (-2.8 to 5.2), Holm p 1.0 | +4.8 points (1.2 to 8.8), Holm p 0.12 |
+| both, mixed | +1.0 points (-2.0 to 4.0), Holm p 1.0 | not run |
+
+Brackets are paired bootstrap 95% intervals over the 250 questions. Chance is 50%. "Long" means the answer may show five lines of working with a cap of 256 tokens; every other answer was told to use one or two lines with a cap of 128. All three long systems were added after the first results. `single, long` was a control. The long vote and debate came in a follow-up whose design was committed in `4a96a5f` before it ran.
 
 ### Debate against the vote, two-line answers
 
@@ -180,7 +194,7 @@ The model sits behind a one-method interface in `src/agon/backends.py`. Only the
 - The long single answer and the long vote and debate were added after I saw the first results. The follow-up design is in `PAPER.md`, committed in `4a96a5f` before the follow-up ran. The tie check and the TRUE-lean tables were added after the results were read and are not corrected for multiple testing.
 - The tie rule matters. A 3-to-3 vote of six with confidences that cancel is scored wrong, by a rule fixed before the first run. It decides 5 to 10 questions per vote of six, which is as large as most of the gaps between systems.
 - One prompt wording per system, one seed, one run. One instruction moved accuracy by 16 points, so other wordings could move the rest.
-- 250 questions, one per filing. Intervals on the paired differences are 2 to 4 points either side. A real effect smaller than that would not show.
+- 250 questions, one per filing. Intervals on the paired differences for debate against the vote are about 2 to 4 points either side. Across all the comparisons they run from 0.6 to 7.6 points either side, and the judge panel rows are about 5 to 8. A real effect smaller than that would not show.
 - The mixed line-ups were only run with two-line answers.
 - The task is arithmetic on a table of about 20 numbers. Questions with checkable answers are easier than real investment judgement. A win here would not show that debate picks better stocks, and a loss does not show that it picks worse ones.
 - The bull and the bear are assigned a side on a claim that has a right answer. In the pilot log I saw a bull do the sum and concede that the claim was false. That is a weaker version of a bull and bear debate than the one in TradingAgents.
@@ -193,6 +207,8 @@ The model sits behind a one-method interface in `src/agon/backends.py`. Only the
 - This is research code. It is not investment advice and it does not trade.
 
 Agon is the Greek word for a contest held in front of judges.
+
+Made by Mal0ss. More at [mal0ss.com](https://mal0ss.com).
 
 ## Licence
 
