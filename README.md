@@ -8,7 +8,7 @@
 [![CI](https://github.com/mal0ware/agon/actions/workflows/ci.yml/badge.svg)](https://github.com/mal0ware/agon/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-c23b22)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)](pyproject.toml)
-[![Tests: 59](https://img.shields.io/badge/tests-59-2a3240)](#how-it-is-tested)
+[![Tests: 63](https://img.shields.io/badge/tests-63-2a3240)](#how-it-is-tested)
 [![Replay: no GPU needed](https://img.shields.io/badge/replay-no%20GPU%20needed-1f6f8b)](docs/reproduce.md)
 [![Status: research code](https://img.shields.io/badge/status-research%20code-b7791f)](#limits)
 
@@ -22,7 +22,7 @@ Mostly, no. With two-line answers the debate scored 1.0 to 2.8 points higher, an
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/meters-dark.svg">
-  <img src="assets/meters-light.svg" alt="Agon at a glance: 250 claims, 14,500 logged model calls, 4.3 hours of model time on one RTX 3080, 59 tests, and a smallest Holm p-value of 0.20 for debate against a vote with two-line answers." width="100%">
+  <img src="assets/meters-light.svg" alt="Agon at a glance: 250 claims, 14,500 logged model calls, 4.3 hours of model time on one RTX 3080, 63 tests, and a smallest Holm p-value of 0.20 for debate against a vote with two-line answers." width="100%">
 </picture>
 
 ## The result
@@ -109,7 +109,7 @@ $ uv run python scripts/reproduce.py
 [00:09:22] rebuilt 7 tables and 3 figures in <repo>\results
 $ uv run pytest
 ...........................................................              [100%]
-59 passed in 18.73s
+63 passed in 44.80s
 ```
 
 To run the models again:
@@ -142,7 +142,7 @@ Every filing is for the quarter ended 30 September 2026 and was filed in October
 
 ## How it is tested
 
-59 tests, none of which need a GPU or model weights.
+63 tests, none of which need a GPU or model weights.
 
 - The harness runs end to end against a fake model with known behaviour. A fake with 70% accuracy produces the vote accuracy the binomial formula predicts.
 - Token budgets are enforced. A system that asks for more than its budget is stopped, and so is a backend that returns more tokens than its cap.

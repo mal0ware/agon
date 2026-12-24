@@ -112,11 +112,11 @@ def meters(tid):
     th = TH[tid]
     f = Fig(1280, 190, th, "Agon at a glance",
             "250 true-or-false claims, 14,500 logged model calls, 4.3 hours of model time on one RTX 3080, "
-            "59 tests, and a smallest Holm p-value of 0.20 for debate against a vote with two-line answers.")
+            "63 tests, and a smallest Holm p-value of 0.20 for debate against a vote with two-line answers.")
     frame(f)
     smallest = min(float(COMP[(c, SAME)]["p_holm"]) for c in (GEMMA, QWEN, "mixed"))
     cells = [("CLAIMS", "250", "one per SEC filing, half true"), ("MODEL CALLS", "14,500", "every call is logged"),
-             ("MODEL TIME", "4.3 h", "one RTX 3080, nothing paid"), ("TESTS", "59", "no GPU or model needed"),
+             ("MODEL TIME", "4.3 h", "one RTX 3080, nothing paid"), ("TESTS", "63", "no GPU or model needed"),
              ("SMALLEST HOLM P", f"{smallest:.2f}", "debate vs vote, two-line answers")]
     cw = (1280 - 80) / len(cells)
     for i, (k, v, s) in enumerate(cells):
