@@ -32,6 +32,7 @@ addopts = "-q"
 line-length = 100
 target-version = "py312"
 src = ["src", "tests", "scripts"]
+extend-exclude = ["tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "NPY", "RUF"]
