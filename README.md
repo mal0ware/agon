@@ -25,6 +25,8 @@ Mostly, no. With two-line answers the debate scored 1.0 to 2.8 points higher, an
   <img src="assets/meters-light.svg" alt="Agon at a glance: 250 claims, 14,500 logged model calls, 4.3 hours of model time on one RTX 3080, 63 tests, and a smallest Holm p-value of 0.20 for debate against a vote with two-line answers." width="100%">
 </picture>
 
+State of this repo (2026-12-24): finished experiment. CI is green on `main`, and every table and figure rebuilds from the committed logs without a GPU. A rerun with real models needs Ollama and will not be byte-identical.
+
 ## The result
 
 | accuracy | qwen2.5 7B | gemma4 e4b |
