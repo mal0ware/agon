@@ -23,6 +23,27 @@ from agon.systems import Outcome, Protocol, Steps, lineup
 JobKey = tuple[str, str, str]  # (question id, configuration, system)
 
 
+def _drop_half_written_line(path: Path) -> None:
+    """Cut off a last line that a killed run left unfinished.
+
+    Every record ends with a newline, so anything after the last one is a
+    partial write. Its call runs again. A complete record that only lacks the
+    newline is kept and gets one, so the next record starts on its own line.
+    """
+    data = path.read_bytes()
+    if not data or data.endswith(b"\n"):
+        return
+    keep = data.rfind(b"\n") + 1
+    try:
+        json.loads(data[keep:])
+    except ValueError:
+        with path.open("r+b") as handle:
+            handle.truncate(keep)
+    else:
+        with path.open("ab") as handle:
+            handle.write(b"\n")
+
+
 class CallLog:
     """Raw log of every prompt and response. Never committed."""
 
@@ -30,6 +51,7 @@ class CallLog:
         self.path = path
         self.cache: dict[str, Completion] = {}
         if path is not None and path.exists():
+            _drop_half_written_line(path)
             with path.open(encoding="utf-8") as handle:
                 for line in handle:
                     if not line.strip():
