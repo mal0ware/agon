@@ -36,7 +36,7 @@ def solo(q: Question) -> str:
 
 
 def solo_long(q: Question) -> str:
-    """One agent with the room an advocate or a judge gets: five lines, not two."""
+    """One agent with the room an advocate gets: five lines, not two."""
     return (
         _head(q) + "Decide whether the claim is true or false using only the filing data above. "
         f"{LONG}\n" + ANSWER_FORMAT
