@@ -28,7 +28,7 @@ Six voters can split three to three. When their stated confidences also cancel t
 
 ## Answer length
 
-Every two-line system was 16 to 24 points below its five-line version. A single long answer beat the two-line debate by 15.6 points for gemma and 14.8 for qwen, on about a third of the generated tokens. Once answers had room, gemma was near its ceiling: 95.6% for one answer, 95.6% for a vote of six and 97.6% for debate. Qwen gained more from extra agents: 82.4% for one answer, 86.8% for a vote of six and 91.6% for debate. Qwen's second round with five-line answers fixed 21 majorities and broke 6, a gain of 6.0 points over its first round (2.0 to 10.0, Holm p 0.039 within the follow-up). It is the one debate result here that survives the correction.
+Every two-line system was 16 to 24 points below its five-line version. A single long answer beat the two-line debate by 15.6 points for gemma and 14.8 for qwen, on about a third of the generated tokens. Once answers had room, gemma was near its ceiling: 95.6% for one answer, 95.6% for a vote of six and 97.6% for debate. Qwen gained more from extra agents: 82.4% for one answer, 86.8% for a vote of six and 91.6% for debate. Qwen's second round with five-line answers fixed 21 majorities and broke 6, a gain of 6.0 points over its first round (2.0 to 10.0, Holm p 0.039 within the follow-up). One other second round survives its correction, the mixed line-ups with two-line answers: +4.8 points over their first round (2.2 to 7.4, Holm p 0.006). Neither shows debate beating a vote on the same budget.
 
 ## The judge panel
 
