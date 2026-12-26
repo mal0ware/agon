@@ -158,7 +158,7 @@ def single(q: Question, model: str, proto: Protocol) -> Steps:
 
 
 def long_single(q: Question, model: str, proto: Protocol) -> Steps:
-    """One greedy answer with a judge's allowance: twice the cap and five lines.
+    """One greedy answer with an advocate's allowance: twice the cap and five lines.
 
     A control added after the first results. It separates the room to work
     from the bull, bear and judge structure.

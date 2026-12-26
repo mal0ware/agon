@@ -16,7 +16,7 @@ These are the findings from the run of 23 and 24 November 2026. The numbers come
 | qwen2.5 7B | +1.2 points (-2.8 to 5.2), Holm p 1.0 | +4.8 points (1.2 to 8.8), Holm p 0.12 |
 | both, mixed | +1.0 points (-2.0 to 4.0), Holm p 1.0 | not run |
 
-Brackets are paired bootstrap 95% intervals over the 250 questions. Chance is 50%. "Long" means the answer may show five lines of working with a cap of 256 tokens; every other answer was told to use one or two lines with a cap of 128. All three long systems were added after the first results. `single, long` was a control. The long vote and debate came in a follow-up whose design was committed in `4a96a5f` before it ran.
+Brackets are paired bootstrap 95% intervals over the 250 questions. Chance is 50%. "Long" means the answer may show five lines of working with a cap of 256 tokens; every other answer was told to use one or two lines with a cap of 128, except in the judge panel, described below. All three long systems were added after the first results. `single, long` was a control. The long vote and debate came in a follow-up whose design was committed in `4a96a5f` before it ran.
 
 ## Debate against the vote, two-line answers
 
@@ -28,11 +28,11 @@ Six voters can split three to three. When their stated confidences also cancel t
 
 ## Answer length
 
-Every two-line system was 16 to 24 points below its five-line version. A single long answer beat the two-line debate by 15.6 points for gemma and 14.8 for qwen, on about a third of the generated tokens. Once answers had room, gemma was near its ceiling: 95.6% for one answer, 95.6% for a vote of six and 97.6% for debate. Qwen gained more from extra agents: 82.4% for one answer, 86.8% for a vote of six and 91.6% for debate. Qwen's second round with five-line answers fixed 21 majorities and broke 6, a gain of 6.0 points over its first round (2.0 to 10.0, Holm p 0.039 within the follow-up). It is the one debate result here that survives the correction.
+Every two-line system was 16 to 24 points below its five-line version. A single long answer beat the two-line debate by 15.6 points for gemma and 14.8 for qwen, on about a third of the generated tokens. Once answers had room, gemma was near its ceiling: 95.6% for one answer, 95.6% for a vote of six and 97.6% for debate. Qwen gained more from extra agents: 82.4% for one answer, 86.8% for a vote of six and 91.6% for debate. Qwen's second round with five-line answers fixed 21 majorities and broke 6, a gain of 6.0 points over its first round (2.0 to 10.0, Holm p 0.039 within the follow-up). One other second round survives its correction, the mixed line-ups with two-line answers: +4.8 points over their first round (2.2 to 7.4, Holm p 0.006). Neither shows debate beating a vote on the same budget.
 
 ## The judge panel
 
-With gemma as judge the panel scored 92.4%, 15 points above the vote of 6. But the bull, the bear and the judge were each allowed five lines and 256 tokens. A single answer with the same allowance scored 3.2 points above the panel for gemma (-0.4 to 6.8) and 9.6 points above it for qwen (3.2 to 16.0). The long answers averaged about 100 tokens, under the 128-token cap the short answers already had. What held the short answers back was the instruction to be brief.
+With gemma as judge the panel scored 92.4%, 15 points above the vote of 6. But the bull and the bear were each allowed five lines, and all three calls had a cap of 256 tokens. The judge was told to use one or two lines. A single answer with five lines and the same cap scored 3.2 points above the panel for gemma (-0.4 to 6.8) and 9.6 points above it for qwen (3.2 to 16.0). The long answers averaged about 100 tokens, under the 128-token cap the short answers already had. What held the short answers back was the instruction to be brief.
 
 ## Short answers lean TRUE
 
